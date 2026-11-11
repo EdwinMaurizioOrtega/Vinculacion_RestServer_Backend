@@ -1,0 +1,87 @@
+# Archivo: src/docs/usuarios.yaml
+get:
+  summary: "Listar usuarios con paginación y búsqueda"
+  tags: [Usuarios]
+  parameters:
+    - name: page
+      in: query
+      schema: { type: integer }
+    - name: limit
+      in: query
+      schema: { type: integer }
+    - name: busqueda
+      in: query
+      schema: { type: string }
+  responses:
+    '200': { description: "Lista de usuarios" }
+
+post:
+  summary: "Crear nuevo usuario"
+  tags: [Usuarios]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            cuenta: { type: string }
+            correo: { type: string }
+            contrasena: { type: string }
+            nombres: { type: string }
+            apellidos: { type: string }
+            id_estado: { type: integer }
+  responses:
+    '201': { description: "Usuario creado exitosamente" }
+
+put:
+  summary: "Actualizar datos de usuario"
+  tags: [Usuarios]
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema: { type: integer }
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            cuenta: { type: string }
+            correo: { type: string }
+            nombres: { type: string }
+            apellidos: { type: string }
+  responses:
+    '200': { description: "Usuario actualizado exitosamente" }
+
+delete:
+  summary: "Borrado lógico de usuario"
+  tags: [Usuarios]
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema: { type: integer }
+  responses:
+    '200': { description: "Usuario desactivado correctamente" }
+
+patch:
+  summary: "Cambiar estado de usuario"
+  tags: [Usuarios]
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema: { type: integer }
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            id_estado: { type: integer }
+  responses:
+    '200': { description: "Estado de usuario actualizado" }
