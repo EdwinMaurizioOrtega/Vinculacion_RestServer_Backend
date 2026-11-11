@@ -1,0 +1,23 @@
+# Archivo: catestadousuario.yaml
+get:
+  summary: Obtener todos los estados de usuario
+  tags:
+    - API cat_estado_usuario
+  responses:
+    '200':
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              total: { type: integer }
+              data:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: integer }
+                    codigo: { type: string }
+                    descripcion: { type: string }
+                    activo: { type: boolean }

@@ -1,0 +1,1137 @@
+# ============================================================
+# Documentación Swagger — Módulo SIME (Modelo de Negocio)
+# Generado junto con los 27 modelos/controllers/routes nuevos
+# Se combina con swagger.yaml en swaggerConfig.ts
+# ============================================================
+paths:
+  /api/sime/catgruposeccion:
+    get:
+      summary: Listar cat_grupo_seccion (catálogo activo)
+      tags:
+      - SIME - cat_grupo_seccion
+      responses:
+        '200':
+          description: Lista obtenida exitosamente
+  /api/sime/catbloquecanvas:
+    get:
+      summary: Listar cat_bloque_canvas (catálogo activo)
+      tags:
+      - SIME - cat_bloque_canvas
+      responses:
+        '200':
+          description: Lista obtenida exitosamente
+  /api/sime/catcuadrantefoda:
+    get:
+      summary: Listar cat_cuadrante_foda (catálogo activo)
+      tags:
+      - SIME - cat_cuadrante_foda
+      responses:
+        '200':
+          description: Lista obtenida exitosamente
+  /api/sime/catcategoriainsumo:
+    get:
+      summary: Listar cat_categoria_insumo (catálogo activo)
+      tags:
+      - SIME - cat_categoria_insumo
+      responses:
+        '200':
+          description: Lista obtenida exitosamente
+  /api/sime/catcategoriainversion:
+    get:
+      summary: Listar cat_categoria_inversion (catálogo activo)
+      tags:
+      - SIME - cat_categoria_inversion
+      responses:
+        '200':
+          description: Lista obtenida exitosamente
+  /api/sime/catunidadmedida:
+    get:
+      summary: Listar cat_unidad_medida (catálogo activo)
+      tags:
+      - SIME - cat_unidad_medida
+      responses:
+        '200':
+          description: Lista obtenida exitosamente
+  /api/sime/cattiposerviciofijo:
+    get:
+      summary: Listar cat_tipo_servicio_fijo (catálogo activo)
+      tags:
+      - SIME - cat_tipo_servicio_fijo
+      responses:
+        '200':
+          description: Lista obtenida exitosamente
+  /api/sime/catestadomodelo:
+    get:
+      summary: Listar cat_estado_modelo (catálogo activo)
+      tags:
+      - SIME - cat_estado_modelo
+      responses:
+        '200':
+          description: Lista obtenida exitosamente
+  /api/sime/mnintroduccion/{id_modelo}:
+    get:
+      summary: Obtener sección mn_introduccion de un modelo
+      tags:
+      - SIME - mn_introduccion
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: No registrado aún
+    post:
+      summary: Crear o actualizar (upsert) mn_introduccion
+      tags:
+      - SIME - mn_introduccion
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+        '201':
+          description: Creado
+  /api/sime/mncontexto/{id_modelo}:
+    get:
+      summary: Obtener sección mn_contexto de un modelo
+      tags:
+      - SIME - mn_contexto
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: No registrado aún
+    post:
+      summary: Crear o actualizar (upsert) mn_contexto
+      tags:
+      - SIME - mn_contexto
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+        '201':
+          description: Creado
+  /api/sime/mnobjetivoespecifico/modelo/{id_modelo}:
+    get:
+      summary: Listar mn_objetivo_especifico de un modelo
+      tags:
+      - SIME - mn_objetivo_especifico
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Crear registro en mn_objetivo_especifico
+      tags:
+      - SIME - mn_objetivo_especifico
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Creado
+  /api/sime/mnobjetivoespecifico/{id}:
+    put:
+      summary: Actualizar registro de mn_objetivo_especifico
+      tags:
+      - SIME - mn_objetivo_especifico
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+    delete:
+      summary: Eliminar registro de mn_objetivo_especifico
+      tags:
+      - SIME - mn_objetivo_especifico
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado
+  /api/sime/mnconclusiones/{id_modelo}:
+    get:
+      summary: Obtener sección mn_conclusiones de un modelo
+      tags:
+      - SIME - mn_conclusiones
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: No registrado aún
+    post:
+      summary: Crear o actualizar (upsert) mn_conclusiones
+      tags:
+      - SIME - mn_conclusiones
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+        '201':
+          description: Creado
+  /api/sime/mncanvas/modelo/{id_modelo}:
+    get:
+      summary: Listar mn_canvas de un modelo
+      tags:
+      - SIME - mn_canvas
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Crear registro en mn_canvas
+      tags:
+      - SIME - mn_canvas
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Creado
+  /api/sime/mncanvas/{id}:
+    put:
+      summary: Actualizar registro de mn_canvas
+      tags:
+      - SIME - mn_canvas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+    delete:
+      summary: Eliminar registro de mn_canvas
+      tags:
+      - SIME - mn_canvas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado
+  /api/sime/mnfoda/modelo/{id_modelo}:
+    get:
+      summary: Listar mn_foda de un modelo
+      tags:
+      - SIME - mn_foda
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Crear registro en mn_foda
+      tags:
+      - SIME - mn_foda
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Creado
+  /api/sime/mnfoda/{id}:
+    put:
+      summary: Actualizar registro de mn_foda
+      tags:
+      - SIME - mn_foda
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+    delete:
+      summary: Eliminar registro de mn_foda
+      tags:
+      - SIME - mn_foda
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado
+  /api/sime/mnpropuestavalor/{id_modelo}:
+    get:
+      summary: Obtener sección mn_propuesta_valor de un modelo
+      tags:
+      - SIME - mn_propuesta_valor
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: No registrado aún
+    post:
+      summary: Crear o actualizar (upsert) mn_propuesta_valor
+      tags:
+      - SIME - mn_propuesta_valor
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+        '201':
+          description: Creado
+  /api/sime/mnpropuestaproducto/propuesta/{id_propuesta}:
+    get:
+      summary: Listar productos de una propuesta de valor
+      tags:
+      - SIME - mn_propuesta_producto
+      parameters:
+      - name: id_propuesta
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+  /api/sime/mnpropuestaproducto:
+    post:
+      summary: Crear producto (codigo_producto como clave natural)
+      tags:
+      - SIME - mn_propuesta_producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MnPropuestaProducto'
+      responses:
+        '201':
+          description: Creado
+        '409':
+          description: Código ya existe
+  /api/sime/mnpropuestaproducto/{codigo_producto}:
+    get:
+      summary: Obtener producto por código
+      tags:
+      - SIME - mn_propuesta_producto
+      parameters:
+      - name: codigo_producto
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: No encontrado
+    put:
+      summary: Actualizar producto
+      tags:
+      - SIME - mn_propuesta_producto
+      parameters:
+      - name: codigo_producto
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+    delete:
+      summary: Eliminar producto
+      tags:
+      - SIME - mn_propuesta_producto
+      parameters:
+      - name: codigo_producto
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Eliminado
+  /api/sime/mnfuenteingreso/modelo/{id_modelo}:
+    get:
+      summary: Listar mn_fuente_ingreso de un modelo
+      tags:
+      - SIME - mn_fuente_ingreso
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Crear registro en mn_fuente_ingreso
+      tags:
+      - SIME - mn_fuente_ingreso
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Creado
+  /api/sime/mnfuenteingreso/{id}:
+    put:
+      summary: Actualizar registro de mn_fuente_ingreso
+      tags:
+      - SIME - mn_fuente_ingreso
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+    delete:
+      summary: Eliminar registro de mn_fuente_ingreso
+      tags:
+      - SIME - mn_fuente_ingreso
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado
+  /api/sime/mnportafolioproducto/fuente/{id_fuente_ingreso}:
+    get:
+      summary: Listar portafolio de productos de una fuente de ingreso
+      tags:
+      - SIME - mn_portafolio_producto
+      parameters:
+      - name: id_fuente_ingreso
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Agregar producto al portafolio
+      tags:
+      - SIME - mn_portafolio_producto
+      parameters:
+      - name: id_fuente_ingreso
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Creado
+  /api/sime/mnportafolioproducto/{id}:
+    put:
+      summary: Actualizar ítem del portafolio
+      tags:
+      - SIME - mn_portafolio_producto
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+    delete:
+      summary: Eliminar ítem del portafolio
+      tags:
+      - SIME - mn_portafolio_producto
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado
+  /api/sime/mnclientescanales/{id_modelo}:
+    get:
+      summary: Obtener sección mn_clientes_canales de un modelo
+      tags:
+      - SIME - mn_clientes_canales
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: No registrado aún
+    post:
+      summary: Crear o actualizar (upsert) mn_clientes_canales
+      tags:
+      - SIME - mn_clientes_canales
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+        '201':
+          description: Creado
+  /api/sime/mnrecursosactividades/{id_modelo}:
+    get:
+      summary: Obtener sección mn_recursos_actividades de un modelo
+      tags:
+      - SIME - mn_recursos_actividades
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: No registrado aún
+    post:
+      summary: Crear o actualizar (upsert) mn_recursos_actividades
+      tags:
+      - SIME - mn_recursos_actividades
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+        '201':
+          description: Creado
+  /api/sime/mncostovariable/modelo/{id_modelo}:
+    get:
+      summary: Listar mn_costo_variable de un modelo
+      tags:
+      - SIME - mn_costo_variable
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Crear registro en mn_costo_variable
+      tags:
+      - SIME - mn_costo_variable
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Creado
+  /api/sime/mncostovariable/{id}:
+    put:
+      summary: Actualizar registro de mn_costo_variable
+      tags:
+      - SIME - mn_costo_variable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+    delete:
+      summary: Eliminar registro de mn_costo_variable
+      tags:
+      - SIME - mn_costo_variable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado
+  /api/sime/mncostofijo/modelo/{id_modelo}:
+    get:
+      summary: Listar mn_costo_fijo de un modelo
+      tags:
+      - SIME - mn_costo_fijo
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Crear registro en mn_costo_fijo
+      tags:
+      - SIME - mn_costo_fijo
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Creado
+  /api/sime/mncostofijo/{id}:
+    put:
+      summary: Actualizar registro de mn_costo_fijo
+      tags:
+      - SIME - mn_costo_fijo
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+    delete:
+      summary: Eliminar registro de mn_costo_fijo
+      tags:
+      - SIME - mn_costo_fijo
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado
+  /api/sime/mninversioninicial/modelo/{id_modelo}:
+    get:
+      summary: Listar mn_inversion_inicial de un modelo
+      tags:
+      - SIME - mn_inversion_inicial
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Crear registro en mn_inversion_inicial
+      tags:
+      - SIME - mn_inversion_inicial
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Creado
+  /api/sime/mninversioninicial/{id}:
+    put:
+      summary: Actualizar registro de mn_inversion_inicial
+      tags:
+      - SIME - mn_inversion_inicial
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+    delete:
+      summary: Eliminar registro de mn_inversion_inicial
+      tags:
+      - SIME - mn_inversion_inicial
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Eliminado
+  /api/sime/mnproyeccionsupuestos/{id_modelo}:
+    get:
+      summary: Obtener sección mn_proyeccion_supuestos de un modelo
+      tags:
+      - SIME - mn_proyeccion_supuestos
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: No registrado aún
+    post:
+      summary: Crear o actualizar (upsert) mn_proyeccion_supuestos
+      tags:
+      - SIME - mn_proyeccion_supuestos
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Actualizado
+        '201':
+          description: Creado
+  /api/sime/mnprogresomodelo/modelo/{id_modelo}:
+    get:
+      summary: Listar los 16 pasos de progreso del formulario SIME
+      tags:
+      - SIME - mn_progreso_modelo
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+  /api/sime/mnprogresomodelo/{id}:
+    put:
+      summary: Marcar paso como guardado/no guardado
+      tags:
+      - SIME - mn_progreso_modelo
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estado:
+                  type: boolean
+      responses:
+        '200':
+          description: Actualizado
+  /api/sime/modelologestado/modelo/{id_modelo}:
+    get:
+      summary: Historial de cambios de estado del modelo (bitácora)
+      tags:
+      - SIME - modelo_log_estado
+      parameters:
+      - name: id_modelo
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+  /api/sime/modelonegocio:
+    get:
+      summary: Listar modelos de negocio (paginación y búsqueda)
+      tags:
+      - SIME - modelo_negocio
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 10
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: id_estado
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Lista de modelos de negocio
+    post:
+      summary: Crear nuevo modelo de negocio
+      tags:
+      - SIME - modelo_negocio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModeloNegocio'
+      responses:
+        '201':
+          description: Creado exitosamente
+        '409':
+          description: Ya existe ese número de trámite
+  /api/sime/modelonegocio/{id}:
+    get:
+      summary: Obtener modelo de negocio por ID
+      tags:
+      - SIME - modelo_negocio
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: No encontrado
+    put:
+      summary: Actualizar modelo de negocio
+      tags:
+      - SIME - modelo_negocio
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModeloNegocio'
+      responses:
+        '200':
+          description: Actualizado
+        '409':
+          description: Trámite duplicado
+    delete:
+      summary: Desactivar modelo de negocio
+      tags:
+      - SIME - modelo_negocio
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Desactivado
+  /api/sime/modelonegocio/{id}/estado:
+    put:
+      summary: Cambiar el estado del modelo (BORRADOR/EN_REVISION/APROBADO/RECHAZADO)
+      tags:
+      - SIME - modelo_negocio
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id_estado:
+                  type: integer
+                motivo:
+                  type: string
+      responses:
+        '200':
+          description: Estado actualizado (registrado en modelo_log_estado)
+components:
+  schemas:
+    ModeloNegocio:
+      type: object
+      properties:
+        n_tramite:
+          type: string
+          example: ATPE-00071-2025
+        fecha_ingreso:
+          type: string
+          format: date
+        nombre_emprendimiento:
+          type: string
+        id_sector:
+          type: integer
+        producto_linea:
+          type: string
+        analista:
+          type: string
+        observaciones:
+          type: string
+        id_estado:
+          type: integer
+    MnPropuestaProducto:
+      type: object
+      properties:
+        codigo_producto:
+          type: string
+        id_propuesta:
+          type: integer
+        nombre:
+          type: string
+        imagen:
+          type: string

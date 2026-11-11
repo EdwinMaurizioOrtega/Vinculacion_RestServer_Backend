@@ -1,0 +1,2027 @@
+openapi: 3.0.0
+info:
+  title: API de Emprendimiento
+  version: 1.0.0
+
+servers:
+  - url: http://91.98.156.0:9000
+    description: Servidor de Producción
+  - url: http://localhost:9000
+    description: Servidor Local
+
+paths:
+  /api/catestadousuario:
+    get:
+      summary: Obtener estados de usuario
+      tags: [API cat_estado_usuario]
+      responses:
+        '200': { description: "OK" }
+
+  /api/usuarios:
+    get:
+      summary: "Listar usuarios con paginación y búsqueda"
+      tags: [API_Usuarios]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer }
+        - name: limit
+          in: query
+          schema: { type: integer }
+        - name: busqueda
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: "Lista de usuarios" }
+    post:
+      summary: "Crear nuevo usuario"
+      tags: [API_Usuarios]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - cuenta
+                - correo
+                - contrasena
+                - nombres
+                - apellidos
+                - id_estado
+              properties:
+                cuenta: { type: string }
+                correo: { type: string }
+                contrasena: { type: string }
+                id_estado: { type: integer }
+                fecha_vigencia_desde: { type: string, format: date }
+                fecha_vigencia_hasta: { type: string, format: date }
+                nombres: { type: string }
+                apellidos: { type: string }
+                intentos_fallidos: { type: integer, default: 0 }
+                requiere_cambio_pass: { type: boolean, default: false }
+                activo: { type: boolean, default: true }
+      responses:
+        '201': { description: "Usuario creado exitosamente" }
+        '400': { description: "Error en los datos enviados" }
+    put:
+      summary: "Actualizar datos de usuario"
+      tags: [API_Usuarios]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cuenta: { type: string }
+                correo: { type: string }
+                nombres: { type: string }
+                apellidos: { type: string }
+      responses:
+        '200': { description: "Usuario actualizado exitosamente" }
+    delete:
+      summary: "Borrado lógico de usuario"
+      tags: [API_Usuarios]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: "Usuario desactivado correctamente" }
+    patch:
+      summary: "Cambiar estado de usuario"
+      tags: [API_Usuarios]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id_estado: { type: integer }
+      responses:
+        '200': { description: "Estado de usuario actualizado" }
+
+  /api/usuarios/intentos/{id}:
+    patch:
+      summary: "Resetear intentos fallidos de usuario"
+      description: "Restablece el contador de intentos fallidos a 0 para un usuario específico."
+      tags: [API_Usuarios]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "ID del usuario a resetear"
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: "Intentos fallidos reseteados exitosamente"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+        '404':
+          description: "Usuario no encontrado"
+        '500':
+          description: "Error interno al resetear intentos"    
+
+  /api/catareaasistencia:
+    get:
+      summary: "Obtener áreas de asistencia activas"
+      tags: [API cat_area_asistencia]
+      responses:
+        '200':
+          description: "Lista de áreas de asistencia"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: boolean }
+        '500':
+          description: "Error al obtener áreas"
+  
+  /api/catestadocivil:
+    get:
+      summary: "Obtener estados civiles activos"
+      tags: [API cat_estado_civil]
+      responses:
+        '200':
+          description: "Lista de estados civiles"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: boolean }
+        '500':
+          description: "Error al obtener estados civiles"
+
+  /api/catestadoemprendedor:
+    get:
+      summary: "Obtener estados de emprendedor activos"
+      tags: [API cat_estado_emprendedor]
+      responses:
+        '200':
+          description: "Lista de estados de emprendedor"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        codigo: { type: string }
+                        descripcion: { type: string }
+                        es_terminal: { type: boolean }
+                        orden: { type: integer }
+                        activo: { type: boolean }
+        '500':
+          description: "Error al obtener estados de emprendedor"
+
+  /api/catetnia:
+    get:
+      summary: "Obtener etnias activas"
+      tags: [API cat_etnia]
+      responses:
+        '200':
+          description: "Lista de etnias"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: boolean }
+        '500':
+          description: "Error al obtener etnias"
+
+  /api/catgenero:
+    get:
+      summary: "Obtener géneros activos"
+      tags: [API cat_genero]
+      responses:
+        '200':
+          description: "Lista de géneros"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: boolean }
+        '500':
+          description: "Error al obtener géneros"
+
+  /api/catinfraestructura:
+    get:
+      summary: "Obtener infraestructuras activas"
+      tags: [API cat_infraestructura]
+      responses:
+        '200':
+          description: "Lista de infraestructuras"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: integer }
+        '500':
+          description: "Error al obtener infraestructuras"
+
+  /api/catnivelestudios:
+    get:
+      summary: "Obtener niveles de estudio activos"
+      tags: [API cat_nivel_estudios]
+      responses:
+        '200':
+          description: "Lista de niveles de estudio"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        orden: { type: integer }
+                        activo: { type: integer }
+        '500':
+          description: "Error al obtener niveles de estudio"      
+
+  /api/catnivelingresos:
+    get:
+      summary: "Obtener niveles de ingresos activos"
+      tags: [API cat_nivel_ingresos]
+      responses:
+        '200':
+          description: "Lista de ingresos"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        orden: { type: integer }
+                        activo: { type: integer }
+
+  /api/catocupacion:
+    get:
+      summary: "Obtener ocupaciones activas"
+      tags: [API cat_ocupacion]
+      responses:
+        '200':
+          description: "Lista de ocupaciones"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: boolean }
+
+  /api/catrangoedad:
+    get:
+      summary: "Obtener rangos de edad activos"
+      tags: [API cat_rango_edad]
+      responses:
+        '200':
+          description: "Lista de rangos de edad"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        edad_min: { type: integer }
+                        edad_max: { type: integer }
+                        activo: { type: boolean }
+
+  /api/catrol:
+    get:
+      summary: "Obtener roles del sistema"
+      tags: [API cat_rol]
+      responses:
+        '200':
+          description: "Lista de roles"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: boolean }
+
+  /api/catsectoremprendimiento:
+    get:
+      summary: "Obtener sectores de emprendimiento"
+      tags: [API cat_sector_emprendimiento]
+      responses:
+        '200':
+          description: "Lista de sectores"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: integer }  
+
+  /api/catsituacionemprendedor:
+    get:
+      summary: "Obtener situaciones de emprendedor activas"
+      tags: [API cat_situacion_emprendedor]
+      responses:
+        '200':
+          description: "Lista de situaciones de emprendedor"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: integer }
+        '500':
+          description: "Error al obtener situaciones del emprendedor"
+
+  /api/cattemaasistencia:
+    get:
+      summary: "Obtener temas de asistencia (filtrado opcional por área)"
+      tags: [API cat_tema_asistencia]
+      parameters:
+        - name: id_area
+          in: query
+          description: "ID del área para filtrar los temas"
+          required: false
+          schema: { type: integer }
+      responses:
+        '200':
+          description: "Lista de temas"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        id_area: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: integer }
+
+  /api/cattipodiscapacidad:
+    get:
+      summary: "Obtener tipos de discapacidad"
+      tags: [API cat_tipo_discapacidad]
+      responses:
+        '200':
+          description: "Lista de tipos de discapacidad"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: integer }
+
+  /api/cattipooferta:
+    get:
+      summary: "Obtener tipos de oferta"
+      tags: [API cat_tipo_oferta]
+      responses:
+        '200':
+          description: "Lista de tipos de oferta"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        descripcion: { type: string }
+                        activo: { type: integer }  
+
+  /api/emprendedor:
+    get:
+      summary: "Listar emprendedores (con paginación y búsqueda)"
+      tags: [Emprendedor]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: "Lista de emprendedores"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  total: { type: integer }
+                  emprendedores: 
+                    type: array
+                    items: { $ref: '#/components/schemas/Emprendedor' }
+    post:
+      summary: "Crear nuevo emprendedor"
+      tags: [Emprendedor]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Emprendedor' }
+      responses:
+        '201': { description: "Creado exitosamente" }
+        '409': { description: "Conflict - Cédula o email ya existen" }
+
+  /api/emprendedor/{id}:
+    get:
+      summary: "Obtener un emprendedor por su ID"
+      tags: [Emprendedor]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "ID del emprendedor a consultar"
+          schema: 
+            type: integer
+      responses:
+        '200':
+          description: "Emprendedor encontrado"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+                  emprendedor: { $ref: '#/components/schemas/Emprendedor' }
+        '404':
+          description: "Emprendedor no encontrado"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '500':
+          description: "Error interno del servidor"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+    put:
+      summary: "Actualizar datos de un emprendedor"
+      tags: [Emprendedor]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Emprendedor' }
+      responses:
+        '200': { description: "Actualizado exitosamente" }
+        '404': { description: "Emprendedor no encontrado" }
+    delete:
+      summary: "Desactivar a un emprendedor"
+      tags: [Emprendedor]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: "Desactivado exitosamente" }
+
+  /api/formularioasistrequerimiento:
+    get:
+      summary: Obtener todos los requerimientos
+      tags: [formularioasistrequerimiento]
+      parameters:
+        - name: id
+          in: query
+          schema: { type: integer }
+        - name: id_formulario_asist
+          in: query
+          schema: { type: integer }
+        - name: requerimiento
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: "Lista obtenida exitosamente" }
+    post:
+      summary: Crear un nuevo requerimiento
+      tags: [formularioasistrequerimiento]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormularioAsistRequerimiento' }
+      responses:
+        '201': { description: "Creado exitosamente" }
+        '409': { description: "Este tema ya fue asignado a este formulario" }
+
+  /api/formularioasistrequerimiento/{id}:
+    put:
+      summary: Actualizar requerimiento
+      tags: [formularioasistrequerimiento]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormularioAsistRequerimiento' }
+      responses:
+        '200': { description: "Actualizado exitosamente" }
+        '409': { description: "Esa combinación ya existe en otro registro" }
+    delete:
+      summary: Eliminar requerimiento
+      tags: [formularioasistrequerimiento]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: "Eliminado exitosamente" }
+        '404': { description: "No encontrado" }
+
+  /api/formularioasistenciatecnica:
+    get:
+      summary: Obtener todos los formularios de asistencia
+      tags: [formularioasistenciatecnica]
+      responses:
+        '200':
+          description: Lista obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Formulario' }
+    post:
+      summary: Crear nuevo formulario de asistencia
+      tags: [formularioasistenciatecnica]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormularioInput' }
+      responses:
+        '201':
+          description: Creado exitosamente
+
+  /api/formularioasistenciatecnica/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Obtener formulario por ID
+      tags: [formularioasistenciatecnica]
+      responses:
+        '200':
+          description: Formulario encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data: { $ref: '#/components/schemas/Formulario' }
+    put:
+      summary: Actualizar formulario
+      tags: [formularioasistenciatecnica]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormularioUpdate' }
+      responses:
+        '200':
+          description: Actualizado exitosamente
+    delete:
+      summary: Eliminar formulario
+      tags: [formularioasistenciatecnica]
+      responses:
+        '200':
+          description: Eliminado exitosamente
+  
+  /api/formulariologestado:
+    get:
+      summary: Obtener bitácora de cambios de estado
+      tags: [formulario_log_estado]
+      responses:
+        '200':
+          description: Lista de logs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/LogEstado' }
+    post:
+      summary: Crear nuevo registro en bitácora
+      tags: [formulario_log_estado]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LogEstadoInput' }
+      responses:
+        '201':
+          description: Log creado
+  
+  /api/formulariorefinfraestructura:
+    get:
+      summary: Obtener todos los formularios de referencia de infraestructura
+      tags: [Formularios_Ref_Infraestructura]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+          description: Cantidad de registros por página
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+          description: Número de página
+        - name: id_formulario_ref
+          in: query
+          schema: { type: integer }
+          description: Filtrar opcionalmente por ID de formulario de referencia
+      responses:
+        '200':
+          description: Lista de registros obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  total: { type: integer }
+                  formularios_ref_infraestructura:
+                    type: array
+                    items: { $ref: '#/components/schemas/FormularioRefInfraestructura' }
+        '500': { description: "Error en base de datos" }
+    post:
+      summary: Crear un nuevo formulario de referencia de infraestructura
+      tags: [Formularios_Ref_Infraestructura]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormularioRefInfraestructuraInput' }
+      responses:
+        '201':
+          description: Creado exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  formulario_ref_infraestructura: { $ref: '#/components/schemas/FormularioRefInfraestructura' }
+        '400': { description: "Error al registrar" }
+
+  /api/formulariorefinfraestructura/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Obtener un formulario de infraestructura por ID
+      tags: [Formularios_Ref_Infraestructura]
+      responses:
+        '200':
+          description: Registro encontrado con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  formulario_ref_infraestructura: { $ref: '#/components/schemas/FormularioRefInfraestructura' }
+        '404': { description: "Registro no encontrado" }
+        '500': { description: "Error en base de datos" }
+    put:
+      summary: Actualizar un formulario de infraestructura existente por ID
+      tags: [Formularios_Ref_Infraestructura]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormularioRefInfraestructuraInput' }
+      responses:
+        '200':
+          description: Actualizado exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  formulario_ref_infraestructura: { $ref: '#/components/schemas/FormularioRefInfraestructura' }
+        '404': { description: "Registro no encontrado" }
+        '400': { description: "Error al actualizar" }
+    delete:
+      summary: Eliminar un formulario de infraestructura por ID
+      tags: [Formularios_Ref_Infraestructura]
+      responses:
+        '200':
+          description: Registro eliminado correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  msg: { type: string }
+        '404': { description: "Registro no encontrado" }
+        '500': { description: "Error al eliminar" }
+
+  /api/formulariorefsector:
+    get:
+      summary: Obtener todos los formularios de referencia de sector
+      tags: [Formularios_Ref_Sector]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+          description: Cantidad de registros por página
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+          description: Número de página
+        - name: id_formulario_ref
+          in: query
+          schema: { type: integer }
+          description: Filtrar por el ID del formulario de referencia principal
+      responses:
+        '200':
+          description: Lista de registros obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  total: { type: integer }
+                  formularios_ref_sector:
+                    type: array
+                    items: { $ref: '#/components/schemas/FormularioRefSector' }
+        '500': { description: "Error en base de datos" }
+    post:
+      summary: Crear un nuevo formulario de referencia de sector
+      tags: [Formularios_Ref_Sector]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormularioRefSectorInput' }
+      responses:
+        '201':
+          description: Creado exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  formulario_ref_sector: { $ref: '#/components/schemas/FormularioRefSector' }
+        '400': { description: "Error al registrar" }
+
+  /api/formulariorefsector/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Obtener un formulario de sector por ID
+      tags: [Formularios_Ref_Sector]
+      responses:
+        '200':
+          description: Registro encontrado con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  formulario_ref_sector: { $ref: '#/components/schemas/FormularioRefSector' }
+        '404': { description: "Registro no encontrado" }
+        '500': { description: "Error en base de datos" }
+    put:
+      summary: Actualizar un formulario de sector existente por ID
+      tags: [Formularios_Ref_Sector]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormularioRefSectorInput' }
+      responses:
+        '200':
+          description: Actualizado exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  formulario_ref_sector: { $ref: '#/components/schemas/FormularioRefSector' }
+        '404': { description: "Registro no encontrado" }
+        '400': { description: "Error al actualizar" }
+    delete:
+      summary: Eliminar un formulario de sector por ID
+      tags: [Formularios_Ref_Sector]
+      responses:
+        '200':
+          description: Registro eliminado correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  msg: { type: string }
+        '404': { description: "Registro no encontrado" }
+        '500': { description: "Error al eliminar" }      
+
+  /api/formulariosreferenciageneral:
+    get:
+      summary: Obtener todos los formularios de referencia general
+      tags: [Formularios_Referencia_General]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+          description: Cantidad de registros por página
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+          description: Número de página
+        - name: id_emprendedor
+          in: query
+          schema: { type: integer }
+          description: Filtrar por el ID del emprendedor
+      responses:
+        '200':
+          description: Lista de registros obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  total: { type: integer }
+                  formularios_referencia_general:
+                    type: array
+                    items: { $ref: '#/components/schemas/FormularioReferenciaGeneral' }
+        '500': { description: "Error en base de datos" }
+    post:
+      summary: Crear un nuevo formulario de referencia general
+      tags: [Formularios_Referencia_General]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormularioReferenciaGeneralInput' }
+      responses:
+        '201':
+          description: Creado exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  formulario_referencia_general: { $ref: '#/components/schemas/FormularioReferenciaGeneral' }
+        '400': { description: "Error al registrar" }
+
+  /api/formulariosreferenciageneral/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Obtener un formulario de referencia general por ID
+      tags: [Formularios_Referencia_General]
+      responses:
+        '200':
+          description: Registro encontrado con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  formulario_referencia_general: { $ref: '#/components/schemas/FormularioReferenciaGeneral' }
+        '404': { description: "Registro no encontrado" }
+        '500': { description: "Error en base de datos" }
+    put:
+      summary: Actualizar un formulario de referencia general existente por ID
+      tags: [Formularios_Referencia_General]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FormularioReferenciaGeneralInput' }
+      responses:
+        '200':
+          description: Actualizado exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  formulario_referencia_general: { $ref: '#/components/schemas/FormularioReferenciaGeneral' }
+        '404': { description: "Registro no encontrado" }
+        '400': { description: "Error al actualizar" }
+    delete:
+      summary: Eliminar un formulario de referencia general por ID
+      tags: [Formularios_Referencia_General]
+      responses:
+        '200':
+          description: Registro eliminado correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  msg: { type: string }
+        '404': { description: "Registro no encontrado" }
+        '500': { description: "Error al eliminar" }
+
+  /api/perfilusuario:
+    get:
+      summary: Obtener todos los perfiles de usuario
+      tags: [Perfil_Usuario]
+      responses:
+        '200':
+          description: Lista de perfiles de usuario obtenida con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/PerfilUsuario' }
+        '500':
+          description: Error interno en el servidor al obtener los perfiles
+    post:
+      summary: Crear un nuevo perfil de usuario
+      tags: [Perfil_Usuario]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PerfilUsuarioInput' }
+      responses:
+        '201':
+          description: Perfil de usuario creado de manera exitosa
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+                  data: { $ref: '#/components/schemas/PerfilUsuario' }
+        '500':
+          description: Error interno al intentar registrar el perfil. Revisa que el id_usuario no exista ya.
+
+  /api/perfiles/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+        description: ID del perfil a consultar, actualizar o eliminar
+    get:
+      summary: Obtener un perfil de usuario por ID
+      tags: [Perfil_Usuario]
+      responses:
+        '200':
+          description: Perfil de usuario encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+                  data: { $ref: '#/components/schemas/PerfilUsuario' }
+        '404':
+          description: No se encontró ningún perfil con el ID proporcionado
+        '500':
+          description: Error interno en el servidor al buscar el perfil
+    put:
+      summary: Actualizar un perfil de usuario existente por ID
+      tags: [Perfil_Usuario]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PerfilUsuarioInput' }
+      responses:
+        '200':
+          description: Perfil de usuario actualizado correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+                  data: { $ref: '#/components/schemas/PerfilUsuario' }
+        '404':
+          description: Imposible actualizar. No existe un perfil con el ID proporcionado
+        '500':
+          description: Error interno en el servidor al actualizar el registro
+    delete:
+      summary: Eliminar un perfil de usuario por ID (borrado físico)
+      tags: [Perfil_Usuario]
+      responses:
+        '200':
+          description: Perfil de usuario eliminado físicamente del sistema
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+                  data: { $ref: '#/components/schemas/PerfilUsuario' }
+        '404':
+          description: Imposible eliminar. No existe un perfil con el ID proporcionado
+        '500':
+          description: Error interno al intentar eliminar el perfil de la base de datos
+
+  /api/usuariorol:
+    get:
+      summary: Obtener todas las asignaciones de roles de usuarios
+      tags: [UsuarioRoles]
+      responses:
+        '200':
+          description: Lista de asignaciones de roles obtenida con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/UsuarioRol' }
+        '500':
+          description: Error interno en el servidor al obtener las asignaciones
+    post:
+      summary: Crear una nueva asignación de rol a un usuario
+      tags: [UsuarioRoles]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UsuarioRolInput' }
+      responses:
+        '201':
+          description: Asignación de rol creada de manera exitosa
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+                  data: { $ref: '#/components/schemas/UsuarioRol' }
+        '500':
+          description: Error interno al intentar registrar la asignación
+
+  /api/usuariorol/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+        description: ID de la asignación de rol a consultar, actualizar o eliminar
+    get:
+      summary: Obtener una asignación de rol por ID
+      tags: [UsuarioRoles]
+      responses:
+        '200':
+          description: Asignación de rol encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+                  data: { $ref: '#/components/schemas/UsuarioRol' }
+        '404':
+          description: No se encontró ninguna asignación con el ID proporcionado
+        '500':
+          description: Error interno en el servidor al buscar la asignación
+    put:
+      summary: Actualizar una asignación de rol existente por ID
+      tags: [UsuarioRoles]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UsuarioRolInput' }
+      responses:
+        '200':
+          description: Asignación de rol actualizada correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+                  data: { $ref: '#/components/schemas/UsuarioRol' }
+        '404':
+          description: Imposible actualizar. No existe una asignación con el ID proporcionado
+        '500':
+          description: Error interno en el servidor al actualizar el registro
+    delete:
+      summary: Eliminar una asignación de rol por ID (borrado físico)
+      tags: [UsuarioRoles]
+      responses:
+        '200':
+          description: Asignación de rol eliminada físicamente del sistema
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+                  data: { $ref: '#/components/schemas/UsuarioRol' }
+        '404':
+          description: Imposible eliminar. No existe una asignación con el ID proporcionado
+        '500':
+          description: Error interno al intentar eliminar la asignación de la base de datos
+
+  /api/routerauditoria:
+    get:
+      summary: Obtener eventos de auditoría con filtros y paginación
+      tags:
+        - AuditoriaAcceso
+      parameters:
+        - name: limit
+          in: query
+          description: Número de registros por página (Por defecto 10)
+          required: false
+          schema:
+            type: string
+            default: '10'
+        - name: page
+          in: query
+          description: Número de página a consultar (Por defecto 1)
+          required: false
+          schema:
+            type: string
+            default: '1'
+        - name: id_usuario
+          in: query
+          description: Filtrar por el ID del usuario
+          required: false
+          schema:
+            type: integer
+        - name: evento
+          in: query
+          description: Tipo de evento (ej. LOGIN_OK, LOGIN_FAIL, LOGOUT, BLOQUEADO)
+          required: false
+          schema:
+            type: string
+        - name: cuenta_intento
+          in: query
+          description: Filtrar por el nombre de usuario o cuenta con la que se intentó ingresar
+          required: false
+          schema:
+            type: string
+        - name: desde
+          in: query
+          description: Fecha inicial del rango de búsqueda (ISO 8601 YYYY-MM-DD)
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: hasta
+          in: query
+          description: Fecha final del rango de búsqueda (ISO 8601 YYYY-MM-DD)
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Lista de eventos de auditoría obtenida con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  total:
+                    type: integer
+                    description: Cantidad total de registros que coinciden con el filtro
+                    example: 45
+                  auditoria_acceso:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditoriaAcceso'
+        '500':
+          description: Error interno en el servidor o base de datos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      summary: Registrar un nuevo evento de seguridad en la bitácora
+      tags:
+        - AuditoriaAcceso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditoriaAccesoInput'
+      responses:
+        '201':
+          description: Evento de auditoría registrado de manera exitosa
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  auditoria_acceso:
+                    $ref: '#/components/schemas/AuditoriaAcceso'
+        '400':
+          description: Error en los datos enviados o fallo al registrar el evento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/routerauditoria/{id}:
+    get:
+      summary: Obtener un evento específico de auditoría por su ID
+      tags:
+        - AuditoriaAcceso
+      parameters:
+        - name: id
+          in: path
+          description: ID único del registro de auditoría (BIGINT)
+          required: true
+          schema:
+            type: string
+            example: "154"
+      responses:
+        '200':
+          description: Registro de auditoría encontrado con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  auditoria_acceso:
+                    $ref: '#/components/schemas/AuditoriaAcceso'
+        '404':
+          description: Registro de auditoría no encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: false
+                  msg:
+                    type: string
+                    example: Registro de auditoría no encontrado
+        '500':
+          description: Error interno en el servidor al buscar el registro
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/rolrutaacceso:
+    get:
+      tags:
+        - RolRutaAcceso
+      summary: Obtener todas las rutas por rol (Filtros dinámicos y paginación)
+      operationId: getRolRutasAcceso
+      parameters:
+        - name: limit
+          in: query
+          description: Cantidad de registros por página
+          required: false
+          schema:
+            type: string
+            default: "10"
+        - name: page
+          in: query
+          description: Número de la página a consultar
+          required: false
+          schema:
+            type: string
+            default: "1"
+        - name: id_rol
+          in: query
+          description: Filtrar exactamente por el ID del rol
+          required: false
+          schema:
+            type: integer
+        - name: url_ruta
+          in: query
+          description: Búsqueda parcial (LIKE) por el prefijo o ruta exacta
+          required: false
+          schema:
+            type: string
+        - name: nombre_vista
+          in: query
+          description: Búsqueda parcial (LIKE) por el nombre legible del módulo
+          required: false
+          schema:
+            type: string
+        - name: visible_menu
+          in: query
+          description: Filtrar si aparece o no en el menú lateral ("true"/"1" o "false"/"0")
+          required: false
+          schema:
+            type: string
+        - name: activo
+          in: query
+          description: Filtrar por estado lógico de la ruta ("true"/"1" o "false"/"0")
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de accesos por rol obtenida con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  msg:
+                    type: string
+                    example: Lista de accesos por rol obtenida con éxito
+                  total:
+                    type: integer
+                    example: 1
+                  rol_rutas:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RolRutaAcceso'
+        '500':
+          description: Error interno en el servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - RolRutaAcceso
+      summary: Crear una nueva asignación de ruta a un rol
+      description: Endpoint blindado campo por campo contra asignación masiva (Mass Assignment).
+      operationId: createRolRutaAcceso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id_rol
+                - url_ruta
+                - nombre_vista
+              properties:
+                id_rol:
+                  type: integer
+                  description: Rol al que se asigna el acceso a esta ruta
+                  example: 2
+                url_ruta:
+                  type: string
+                  description: Ruta exacta o prefijo Angular
+                  example: /emprendedores
+                nombre_vista:
+                  type: string
+                  description: Nombre legible del módulo o formulario
+                  example: Módulo de Emprendedores
+                icono:
+                  type: string
+                  nullable: true
+                  description: Nombre del ícono Material Icons para el menú lateral
+                  example: people
+                orden:
+                  type: integer
+                  description: Prioridad o posición en el orden del menú
+                  default: 0
+                  example: 1
+                visible_menu:
+                  type: boolean
+                  description: Determina si aparece en el menú lateral de la interfaz
+                  default: true
+                  example: true
+                activo:
+                  type: boolean
+                  description: Estado de vigencia de la asignación
+                  default: true
+                  example: true
+      responses:
+        '201':
+          description: Asignación creada de manera exitosa
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  msg:
+                    type: string
+                    example: Creado con éxito
+                  rol_ruta:
+                    $ref: '#/components/schemas/RolRutaAcceso'
+        '400':
+          description: Datos inválidos o conflicto en llave única (Combinación rol-ruta duplicada)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/rolrutaacceso/{id}:
+    get:
+      tags:
+        - RolRutaAcceso
+      summary: Obtener una asignación específica por su ID único
+      operationId: getRolRutaAccesoById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID único de la tabla `rol_ruta_acceso`
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Registro de acceso encontrado con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  msg:
+                    type: string
+                    example: Encontrado con éxito
+                  rol_ruta:
+                    $ref: '#/components/schemas/RolRutaAcceso'
+        '404':
+          description: Registro no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno en el servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - RolRutaAcceso
+      summary: Actualizar de forma protegida los parámetros de una ruta existente
+      description: Permite actualizar campos de manera parcial o total ignorando alteraciones de ID primario.
+      operationId: updateRolRutaAcceso
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID numérico del registro a modificar
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id_rol:
+                  type: integer
+                  example: 2
+                url_ruta:
+                  type: string
+                  example: /formularios/referencia
+                nombre_vista:
+                  type: string
+                  example: Formularios de Referencia
+                icono:
+                  type: string
+                  example: assignment
+                orden:
+                  type: integer
+                  example: 3
+                visible_menu:
+                  type: boolean
+                  example: false
+                activo:
+                  type: boolean
+                  example: true
+      responses:
+        '200':
+          description: Registro modificado correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  msg:
+                    type: string
+                    example: Modificado correctamente
+                  rol_ruta:
+                    $ref: '#/components/schemas/RolRutaAcceso'
+        '400':
+          description: Error al intentar procesar o validar la actualización
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: El ID de la asignación proporcionada no existe en el sistema
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - RolRutaAcceso
+      summary: Remover permanentemente un acceso del sistema de manera física
+      operationId: deleteRolRutaAcceso
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID numérico del registro a eliminar físicamente
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Registro eliminado con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  msg:
+                    type: string
+                    example: Eliminado con éxito
+        '404':
+          description: No existe ningún registro coincidente con el ID provisto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno en el sistema durante el proceso de borrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/loginvinculacion:
+    post:
+      summary: "Autenticación de usuario"
+      description: "Permite iniciar sesión mediante cuenta de usuario o correo electrónico. Implementa bloqueo de seguridad tras 5 intentos fallidos."
+      tags: [Autenticación]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - identificador
+                - contrasena
+              properties:
+                identificador: 
+                  type: string
+                  description: "Puede ser el nombre de cuenta o el correo institucional."
+                contrasena: 
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: "Login exitoso"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string }
+                  token: { type: string }
+                  usuario:
+                    type: object
+                    properties:
+                      id: { type: integer }
+                      nombres: { type: string }
+                      requiere_cambio_pass: { type: boolean }
+        '400': { description: "Datos incompletos" }
+        '401': { description: "Usuario o contraseña incorrectos" }
+        '403': { description: "Cuenta bloqueada por exceso de intentos fallidos" }
+        '500': { description: "Error interno del servidor" }
+
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: apiKey
+      in: header
+      name: token-vinculacion
+    
+  schemas:
+    RolRutaAcceso:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identificador único autoincremental de la fila
+          example: 22
+        id_rol:
+          type: integer
+          description: ID del rol asociado (Llave foránea mapeada a cat_rol)
+          example: 2
+        url_ruta:
+          type: string
+          description: Enlace exacto o prefijo de navegación del frontend en Angular
+          example: /api/rolrutaacceso
+        nombre_vista:
+          type: string
+          description: Título legible de visualización para el panel lateral o cabeceras
+          example: Control de Accesos
+        icono:
+          type: string
+          nullable: true
+          description: Identificador de Material Icons asignado al menú visual
+          example: security
+        orden:
+          type: integer
+          description: Número de ordenación prioritario para listar del menú lateral (de menor a mayor)
+          example: 0
+        visible_menu:
+          type: boolean
+          description: Booleano que define la aparición visual del módulo en la barra de navegación lateral
+          example: true
+        activo:
+          type: boolean
+          description: Estado operativo lógico de la ruta para el rol asignado
+          example: true
+
+    AuditoriaAcceso:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID de la bitácora (BIGINT mapeado como string en JS)
+          example: "1"
+        id_usuario:
+          type: integer
+          nullable: true
+          description: ID del usuario relacionado (null si no se ha identificado)
+          example: 12
+        cuenta_intento:
+          type: string
+          nullable: true
+          description: Nombre o email de la cuenta ingresada en el intento
+          example: "lley.seguridad"
+        evento:
+          type: string
+          description: Tipo de evento registrado
+          enum: [LOGIN_OK, LOGIN_FAIL, LOGOUT, PASS_CHANGE, BLOQUEADO, PASS_RESET]
+          example: "LOGIN_OK"
+        ip_origen:
+          type: string
+          nullable: true
+          description: Dirección IP desde donde se generó el evento
+          example: "192.168.100.23"
+        user_agent:
+          type: string
+          nullable: true
+          description: Información del navegador o dispositivo de origen
+          example: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)..."
+        detalle:
+          type: string
+          nullable: true
+          description: Información extra explicativa del evento
+          example: "Autenticación exitosa mediante panel web"
+        fecha_evento:
+          type: string
+          format: date-time
+          description: Fecha y hora exacta en la que se generó el evento
+          example: "2026-06-20T05:15:30.000Z"
+
+    AuditoriaAccesoInput:
+      type: object
+      required:
+        - evento
+      properties:
+        id_usuario:
+          type: integer
+          nullable: true
+          example: 12
+        cuenta_intento:
+          type: string
+          nullable: true
+          example: "lley.seguridad"
+        evento:
+          type: string
+          enum: [LOGIN_OK, LOGIN_FAIL, LOGOUT, PASS_CHANGE, BLOQUEADO, PASS_RESET]
+          example: "LOGIN_FAIL"
+        ip_origen:
+          type: string
+          nullable: true
+          example: "192.168.100.23"
+        user_agent:
+          type: string
+          nullable: true
+          example: "Mozilla/5.0..."
+        detalle:
+          type: string
+          nullable: true
+          example: "Contraseña incorrecta, intento 1 de 3"
+
+    ErrorResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: false
+        msg:
+          type: string
+          example: "Descripción del error ocurrido"
+        error:
+          type: string
+          example: "SequelizeDatabaseError: ..."
+  
+    LogEstado:
+      type: object
+      properties:
+        id: { type: integer }
+        id_formulario_asist: { type: integer }
+        id_estado_anterior: { type: integer }
+        id_estado_nuevo: { type: integer }
+        notas: { type: string }
+        fecha_registro: { type: string, format: date-time }
+        usuario_registro: { type: string }
+
+    Emprendedor:
+      type: object
+      required: 
+        - nombres_apellidos
+        - cedula
+        - email
+      properties:
+        id: { type: integer, readOnly: true }
+        nombres_apellidos: { type: string }
+        cedula: { type: string }
+        email: { type: string }
+        celular: { type: string }
+        nacionalidad: { type: string }
+        fecha_nacimiento: { type: string, format: date }
+        edad: { type: integer }
+        id_rango_edad: { type: integer }
+        ciudad: { type: string }
+        parroquia: { type: string }
+        barrio_comunidad: { type: string }
+        calle_numero: { type: string }
+        calle_secundaria: { type: string }
+        id_estado_civil: { type: integer }
+        tiene_discapacidad: { type: boolean }
+        id_tipo_discapacidad: { type: integer, nullable: true }
+        porcentaje_discapacidad: { type: number }
+        numero_carnet_discapacidad: { type: string }
+        cantidad_cargas_familiares: { type: integer }
+        cargas_con_discapacidad: { type: integer }
+        id_genero: { type: integer }
+        id_etnia: { type: integer }
+        etnia_otra: { type: string }
+        id_nivel_estudios: { type: integer }
+        titulo_profesional: { type: string }
+        id_ocupacion: { type: integer }
+        ocupacion_otra: { type: string }
+        id_nivel_ingresos: { type: integer }
+        activo: { type: boolean, default: true }
+      example:
+        id: 1
+        nombres_apellidos: "Juan Perez"
+        cedula: "0999999999"
+        email: "juan@example.com"
+        celular: "0999999999"
+        nacionalidad: "Ecuatoriana"
+        fecha_nacimiento: "1990-01-01"
+        edad: 34
+        id_rango_edad: 2
+        ciudad: "Guayaquil"
+        parroquia: "Tarqui"
+        barrio_comunidad: "La Alborada"
+        calle_numero: "Mz 1"
+        calle_secundaria: "Av. Principal"
+        id_estado_civil: 1
+        tiene_discapacidad: false
+        id_tipo_discapacidad: null
+        porcentaje_discapacidad: 0
+        numero_carnet_discapacidad: ""
+        cantidad_cargas_familiares: 0
+        cargas_con_discapacidad: 0
+        id_genero: 1
+        id_etnia: 1
+        etnia_otra: ""
+        id_nivel_estudios: 3
+        titulo_profesional: "Ingeniero"
+        id_ocupacion: 1
+        ocupacion_otra: ""
+        id_nivel_ingresos: 2
+        activo: true
+   
+    FormularioAsistRequerimiento:
+    type: object
+    required: [id_formulario_asist, id_tema]
+    properties:
+      id: { type: integer, readOnly: true }
+      id_formulario_asist: { type: integer }
+      id_tema: { type: integer }
+      requerimiento: { type: string }    
+
+
+security:
+  - bearerAuth: []
+
+
+        
