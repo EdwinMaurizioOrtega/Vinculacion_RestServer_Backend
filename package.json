@@ -4,7 +4,7 @@
   "description": "",
   "main": "dist/app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "tsx --test tests/*.test.ts",
     "dev": "nodemon --quiet --exec tsx src/app.ts",
     "build": "tsc && copyfiles -u 1 src/**/*.yaml dist/"
   },
