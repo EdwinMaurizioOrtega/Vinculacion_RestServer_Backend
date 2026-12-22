@@ -1,8 +1,11 @@
 import type { Request, Response } from 'express';
-import { Op } from 'sequelize'; // Importante para filtros complejos
+import { Op, UniqueConstraintError } from 'sequelize'; // Importante para filtros complejos
 import Usuario from '../../models/UsuarioModels/usuariosModels.js';
 import bcrypt from 'bcryptjs'; // Importamos bcrypt
 import CatEstadoUsuario from '../../models/UsuarioModels/cat_estado_usuario_models.js';
+import CatRol from '../../models/CatModels/cat_rol_models.js';
+import UsuarioRol from '../../models/UsuarioModels/usuario_rol_models.js';
+import { db_Connection_MySql } from '../../Database/configDB.js';
 
 
 export const getUsuarios = async (req: Request, res: Response) => {
@@ -49,47 +52,79 @@ export const getUsuarios = async (req: Request, res: Response) => {
 };
 
 export const postUsuario = async (req: Request, res: Response) => {
-    const { cuenta, correo, nombres, apellidos, contrasena, id_estado, fecha_vigencia_desde, fecha_vigencia_hasta } = req.body;
+    const {
+        cuenta, correo, nombres, apellidos, contrasena, id_rol,
+        id_estado, fecha_vigencia_desde, fecha_vigencia_hasta = null,
+        activo = true, requiere_cambio_pass, intentos_fallidos
+    } = req.body;
+
+    if (requiere_cambio_pass === false || (intentos_fallidos !== undefined && intentos_fallidos !== 0)) {
+        return res.status(400).json({ msg: 'La cuenta debe iniciar con cambio de contraseña pendiente y cero intentos fallidos' });
+    }
+    if (fecha_vigencia_hasta && fecha_vigencia_hasta < fecha_vigencia_desde) {
+        return res.status(400).json({ msg: 'fecha_vigencia_hasta no puede ser anterior a fecha_vigencia_desde' });
+    }
 
     try {
-        // 1. Verificar si la cuenta o el correo YA existen en la base de datos
-        const usuarioExistente = await Usuario.findOne({
-            where: {
-                [Op.or]: [
-                    { cuenta: cuenta },
-                    { correo: correo }
-                ]
-            }
-        });
-
-        if (usuarioExistente) {
-            return res.status(409).json({ 
-                msg: 'Error: El nombre de cuenta o el correo ya están registrados.' 
-            });
+        const codigoEstado = activo ? 'ACTIVO' : 'INACTIVO';
+        const estado = await CatEstadoUsuario.findOne({ where: { codigo: codigoEstado, activo: true } });
+        if (!estado) {
+            return res.status(400).json({ msg: `El estado ${codigoEstado} no está disponible en el catálogo` });
+        }
+        if (id_estado !== undefined && Number(id_estado) !== Number(estado.get('id'))) {
+            return res.status(400).json({ msg: 'id_estado no corresponde al valor de activo' });
         }
 
-        // 2. Encriptar y crear
-        const salt = bcrypt.genSaltSync(10);
-        const contrasena_hash = bcrypt.hashSync(contrasena, salt);
+        const rol = await CatRol.findOne({ where: { id: Number(id_rol), activo: true } });
+        if (!rol) {
+            return res.status(400).json({ msg: 'El rol seleccionado no existe o está inactivo' });
+        }
 
-        const nuevoUsuario = await Usuario.create({
-            cuenta, correo, contrasena_hash, id_estado, 
-            fecha_vigencia_desde, fecha_vigencia_hasta, 
-            nombres, apellidos,
-            intentos_fallidos: 0, 
-            requiere_cambio_pass: false, 
-            activo: true
+        const contrasena_hash = await bcrypt.hash(contrasena, 10);
+        const hoy = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Guayaquil', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).format(new Date());
+        const idAdmin = Number((req as any).usuario.id);
+
+        const { nuevoUsuario, asignacion } = await db_Connection_MySql.transaction(async transaction => {
+            const duplicado = await Usuario.findOne({
+                where: { [Op.or]: [{ cuenta }, { correo }] }, transaction
+            });
+            if (duplicado) {
+                throw new UniqueConstraintError({ message: 'La cuenta o el correo ya están registrados', errors: [] });
+            }
+
+            const nuevoUsuario = await Usuario.create({
+                cuenta, correo, contrasena_hash, id_estado: estado.get('id'),
+                fecha_vigencia_desde, fecha_vigencia_hasta,
+                nombres, apellidos, creado_por: idAdmin,
+                intentos_fallidos: 0, requiere_cambio_pass: true, activo
+            }, { transaction });
+            const asignacion = await UsuarioRol.create({
+                id_usuario: nuevoUsuario.get('id'),
+                id_rol: rol.get('id'),
+                fecha_asignacion: hoy,
+                fecha_expiracion: fecha_vigencia_hasta,
+                asignado_por: idAdmin,
+                activo: activo ? 1 : 0,
+                observacion: 'Rol asignado durante el registro de usuario'
+            }, { transaction });
+            return { nuevoUsuario, asignacion };
         });
 
         const usuarioJson = nuevoUsuario.toJSON();
         delete usuarioJson.contrasena_hash;
 
         return res.status(201).json({
-            msg: 'Usuario creado exitosamente',
-            data: usuarioJson
+            msg: 'Usuario y rol creados exitosamente',
+            data: usuarioJson,
+            asignacion_rol: asignacion
         });
 
     } catch (error) {
+        if (error instanceof UniqueConstraintError) {
+            return res.status(409).json({ msg: 'La cuenta o el correo ya están registrados' });
+        }
         console.error(error);
         return res.status(500).json({ msg: 'Error interno del servidor.' });
     }
