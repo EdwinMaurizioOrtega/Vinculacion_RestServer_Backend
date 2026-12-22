@@ -2,42 +2,50 @@ import { Router } from 'express';
 import { cambiarEstadoUsuario, deleteUsuario, getUsuarios, postUsuario, putUsuario, resetIntentosFallidos } from '../../controllers/UsuarioControllers/usuariosControllers.js';
 
 
-import { check } from 'express-validator';
+import { body, check } from 'express-validator';
 import { validarJWT } from '../../helpers/validarJWT.js'; // Tu archivo de middleware
 import { validarCampos } from '../../midelleware/validarcampos.js';
+import { validarAdmin } from '../../midelleware/validarAdmin.js';
 
 
 const RouterUsuarios = Router();
 
 
-RouterUsuarios.get('/', validarJWT, getUsuarios);
+RouterUsuarios.get('/', validarJWT, validarAdmin, getUsuarios);
 
 
 RouterUsuarios.post('/', [
     validarJWT,
-    check('cuenta', 'La cuenta es obligatoria').not().isEmpty(),
-    check('correo', 'El correo no es válido').isEmail(),
-    check('cuenta', 'La cuenta debe tener al menos 4 caracteres').isLength({ min: 4 }),
-    // Ejemplo de filtro
-    check('contrasena', 'La contraseña debe tener al menos una mayúscula, un número y un símbolo').matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/),
-    check('id_estado', 'El estado es obligatorio').not().isEmpty().isNumeric(),
-    check('fecha_vigencia_desde', 'La fecha es obligatoria y debe ser formato YYYY-MM-DD').isDate(),
+    validarAdmin,
+    body('cuenta').isString().trim().isLength({ min: 4, max: 60 }),
+    body('correo').trim().isEmail().customSanitizer(value => typeof value === 'string' ? value.toLowerCase() : value).isLength({ max: 120 }),
+    body('contrasena', 'La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un símbolo').isString().matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/),
+    body('nombres').isString().trim().isLength({ min: 1, max: 100 }),
+    body('apellidos').isString().trim().isLength({ min: 1, max: 100 }),
+    body('id_rol').isInt({ min: 1 }),
+    body('fecha_vigencia_desde').matches(/^\d{4}-\d{2}-\d{2}$/).isISO8601({ strict: true }),
+    body('fecha_vigencia_hasta').optional({ nullable: true }).matches(/^\d{4}-\d{2}-\d{2}$/).isISO8601({ strict: true }),
+    body('id_estado').optional().isInt({ min: 1 }),
+    body('activo').optional().isBoolean({ strict: true }),
+    body('requiere_cambio_pass').optional().isBoolean({ strict: true }),
     validarCampos
 ], postUsuario);
 
 
 RouterUsuarios.put('/:id', [
     validarJWT,
+    validarAdmin,
     check('id', 'El ID debe ser numérico').isNumeric(),
     validarCampos
 ], putUsuario);
 
-RouterUsuarios.delete('/:id', validarJWT, deleteUsuario);
+RouterUsuarios.delete('/:id', validarJWT, validarAdmin, deleteUsuario);
 
-RouterUsuarios.patch('/estado/:id',  validarJWT,cambiarEstadoUsuario);
+RouterUsuarios.patch('/estado/:id', validarJWT, validarAdmin, cambiarEstadoUsuario);
 
 RouterUsuarios.patch('/intentos/:id', [
     validarJWT,
+    validarAdmin,
     check('id', 'El ID debe ser numérico').isNumeric(),
     // Validamos que si envían el campo, sea exactamente 0
     check('intentos_fallidos')

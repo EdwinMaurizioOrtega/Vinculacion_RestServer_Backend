@@ -7,13 +7,14 @@ import {
     deletePerfil
 } from '../../controllers/UsuarioControllers/perfil_usuario_controller.js';
 import { validarJWT } from '../../helpers/validarJWT.js';
+import { validarAdmin } from '../../midelleware/validarAdmin.js';
 
 const routerPerfilUsuario = Router();
 
-routerPerfilUsuario.get('/',validarJWT, getPerfiles);
-routerPerfilUsuario.get('/:id',validarJWT, getPerfilById);
-routerPerfilUsuario.post('/',validarJWT, createPerfil);
-routerPerfilUsuario.put('/:id',validarJWT, updatePerfil);
-routerPerfilUsuario.delete('/:id',validarJWT, deletePerfil);
+routerPerfilUsuario.get('/',validarJWT, validarAdmin, getPerfiles);
+routerPerfilUsuario.get('/:id',validarJWT, validarAdmin, getPerfilById);
+routerPerfilUsuario.post('/',validarJWT, validarAdmin, createPerfil);
+routerPerfilUsuario.put('/:id',validarJWT, validarAdmin, updatePerfil);
+routerPerfilUsuario.delete('/:id',validarJWT, validarAdmin, deletePerfil);
 
 export default routerPerfilUsuario;
