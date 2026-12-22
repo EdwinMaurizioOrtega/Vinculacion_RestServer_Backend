@@ -34,8 +34,11 @@ paths:
       responses:
         '200': { description: "Lista de usuarios" }
     post:
-      summary: "Crear nuevo usuario"
+      summary: "Crear usuario y asignar su rol"
+      description: "Solo administradores. Usuario y asignación de rol se guardan en una transacción. El perfil institucional se crea por separado."
       tags: [API_Usuarios]
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -48,22 +51,28 @@ paths:
                 - contrasena
                 - nombres
                 - apellidos
-                - id_estado
+                - id_rol
+                - fecha_vigencia_desde
               properties:
-                cuenta: { type: string }
-                correo: { type: string }
-                contrasena: { type: string }
-                id_estado: { type: integer }
+                cuenta: { type: string, minLength: 4, maxLength: 60 }
+                correo: { type: string, format: email, maxLength: 120 }
+                contrasena: { type: string, minLength: 8, description: "Debe contener una mayúscula, un número y un símbolo de @$!%*?&" }
+                id_rol: { type: integer, minimum: 1, description: "ID de un rol existente y activo en cat_rol" }
+                id_estado: { type: integer, description: "Opcional; si se envía debe coincidir con ACTIVO o INACTIVO según activo" }
                 fecha_vigencia_desde: { type: string, format: date }
-                fecha_vigencia_hasta: { type: string, format: date }
-                nombres: { type: string }
-                apellidos: { type: string }
+                fecha_vigencia_hasta: { type: string, format: date, nullable: true }
+                nombres: { type: string, minLength: 1, maxLength: 100 }
+                apellidos: { type: string, minLength: 1, maxLength: 100 }
                 intentos_fallidos: { type: integer, default: 0 }
-                requiere_cambio_pass: { type: boolean, default: false }
+                requiere_cambio_pass: { type: boolean, default: true }
                 activo: { type: boolean, default: true }
       responses:
-        '201': { description: "Usuario creado exitosamente" }
-        '400': { description: "Error en los datos enviados" }
+        '201': { description: "Usuario y rol creados; devuelve data y asignacion_rol" }
+        '400': { description: "Datos inválidos, estado o rol inexistente o inactivo" }
+        '401': { description: "Falta un JWT válido" }
+        '403': { description: "El usuario autenticado no es administrador" }
+        '409': { description: "Cuenta o correo duplicados" }
+        '500': { description: "Error interno; la transacción se revierte" }
     put:
       summary: "Actualizar datos de usuario"
       tags: [API_Usuarios]
@@ -2024,4 +2033,3 @@ security:
   - bearerAuth: []
 
 
-        
